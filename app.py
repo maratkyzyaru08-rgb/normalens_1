@@ -285,7 +285,7 @@ def build_pdf_bytes(obj_name: str, check_results: list, ai_summary: str) -> byte
 
 
 st.title("📐 NormaLens — ҚР Құрылыс Нормаларын Тексеру")
-st.caption("Сәулет студенттерінің курстық жобаларына арналған ЖИ-көмекші (Diva Trio, АЖиОЗ 25-15)")
+st.caption("Сәулет студенттерінің курстық жобаларына арналған ЖИ-көмекші")
 
 with st.sidebar:
     st.header("📚 Нормалар білім базасы")
