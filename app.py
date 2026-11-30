@@ -158,10 +158,47 @@ def build_fallback_explanation(check_results: list) -> str:
     return "\n".join(lines)
 
 
+def _fetch_groq_models(api_key: str) -> list[str]:
+    req = urllib.request.Request(
+        "https://api.groq.com/openai/v1/models",
+        headers={
+            "Authorization": f"Bearer {api_key}",
+            "User-Agent": "NormaLens-Streamlit/1.0",
+        },
+        method="GET",
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        data = json.loads(resp.read().decode("utf-8"))
+        items = data.get("data") or []
+        return [m.get("id") for m in items if isinstance(m, dict) and m.get("id")]
+
+
+def _choose_groq_model(api_key: str) -> str:
+    preferred = [
+        "llama-3.3-70b-versatile",
+        "llama-3.1-8b-instant",
+        "gemma2-9b-it",
+        "meta-llama/llama-4-scout-17b-16e-instruct",
+    ]
+    try:
+        available = _fetch_groq_models(api_key)
+        for p in preferred:
+            if p in available:
+                return p
+        for m in available:
+            low = m.lower()
+            if "whisper" not in low and "guard" not in low and "tts" not in low:
+                return m
+    except Exception:
+        pass
+    return "llama-3.1-8b-instant"
+
+
 def call_groq(prompt_text: str, api_key: str) -> str | None:
+    model_name = _choose_groq_model(api_key)
     url = "https://api.groq.com/openai/v1/chat/completions"
     payload = {
-        "model": "llama-3.3-70b-versatile",
+        "model": model_name,
         "messages": [
             {
                 "role": "system",
