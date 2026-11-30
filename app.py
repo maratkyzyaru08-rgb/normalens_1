@@ -126,7 +126,6 @@ def normalize_pdf_text(text: str) -> str:
     for sym in ["**", "*", "`", "#"]:
         text = text.replace(sym, "")
 
-    # Бұзылған таңбаларды қалпына келтіру
     text = re.sub(r"\s*-\s*-\s*", "\n\n", text)
     return text.strip()
 
@@ -284,16 +283,35 @@ def generate_ai_explanation(prompt_text: str, check_results: list) -> tuple[str,
 
 def _find_ttf_font() -> str | None:
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    candidates = [
+    local_candidates = [
         "DejaVuSans.ttf",
         os.path.join(base_dir, "DejaVuSans.ttf"),
         os.path.join(base_dir, "fonts", "DejaVuSans.ttf"),
         "fonts/DejaVuSans.ttf",
+        "/tmp/DejaVuSans.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
     ]
-    for path in candidates:
+    for path in local_candidates:
         if os.path.exists(path) and os.path.getsize(path) > 10000:
             return path
+
+    font_urls = [
+        "https://github.com/dejavu-fonts/dejavu-fonts/raw/master/ttf/DejaVuSans.ttf",
+        "https://raw.githubusercontent.com/dejavu-fonts/dejavu-fonts/master/ttf/DejaVuSans.ttf",
+    ]
+    tmp_path = "/tmp/DejaVuSans.ttf"
+    for url in font_urls:
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "NormaLens-Streamlit/1.0"})
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                data = resp.read()
+            if len(data) > 10000:
+                with open(tmp_path, "wb") as f:
+                    f.write(data)
+                return tmp_path
+        except Exception:
+            continue
+
     return None
 
 
@@ -419,8 +437,7 @@ if st.button("🔍 Нормамен тексеру", type="primary"):
         pdf_bytes, pdf_unicode_ok = build_pdf_bytes(obj_type, results, ai_text)
         if not pdf_unicode_ok:
             st.warning(
-                "DejaVuSans.ttf шрифт файлы табылмады — PDF қазақша кириллица орнына латын транслитерациясымен түзілді. "
-                "Қазақша әріптер шығуы үшін GitHub репозиториінің түбіне `DejaVuSans.ttf` жүктеңіз."
+                "DejaVuSans.ttf шрифті табылмады және автоматты жүктеу өтпеді — PDF латын транслитерациясымен түзілді."
             )
         st.download_button(
             "📄 PDF-есепті жүктеу",
