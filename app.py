@@ -94,16 +94,6 @@ NORMS_DATA = [
 ]
 df_norms = pd.DataFrame(NORMS_DATA)
 
-SYSTEM_PROMPT = (
-    "Сен — Қазақстан Республикасының құрылыс нормалары бойынша сәулет "
-    "студенттеріне көмектесетін сарапшысың. Тек берілген білім базасына "
-    "сүйен, ойдан норма шығарма. Нұсқауды қайталама, тек нәтиже жаз. "
-    "Әр параметр үшін бір жол жаз: «Параметр: мән, тармақ нөмірі, "
-    "сәйкес/сәйкес емес, қысқа түсіндірме». Сәйкес емес параметр үшін "
-    "келесі жолға «Ұсыныс:» деп нақты сәулеттік түзету жаз. "
-    "Тек қазақ тілінде жауап бер."
-)
-
 
 def build_fallback_explanation(check_results: list) -> str:
     lines = [
@@ -160,13 +150,21 @@ def _choose_groq_model(api_key: str) -> str:
     return "llama-3.1-8b-instant"
 
 
-def call_groq(prompt_text: str, api_key: str) -> tuple[str | None, str]:
+def call_groq(prompt_text: str, api_key: str) -> str | None:
     model_name = _choose_groq_model(api_key)
     url = "https://api.groq.com/openai/v1/chat/completions"
     payload = {
         "model": model_name,
         "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
+            {
+                "role": "system",
+                "content": (
+                    "Сен — Қазақстан Республикасының құрылыс нормалары бойынша сәулет "
+                    "студенттеріне көмектесетін сарапшысың. Тек берілген білім базасына "
+                    "сүйен, ойдан норма шығарма, әр параметр бойынша тармақты көрсетіп, "
+                    "қазақ тілінде қысқа әрі нақты түсіндірме мен сәулеттік ұсыныс бер."
+                ),
+            },
             {"role": "user", "content": prompt_text},
         ],
         "temperature": 0.25,
@@ -187,35 +185,30 @@ def call_groq(prompt_text: str, api_key: str) -> tuple[str | None, str]:
         if choices:
             msg = (choices[0].get("message") or {}).get("content")
             if msg:
-                return msg.strip(), model_name
-    return None, model_name
+                return msg.strip()
+    return None
 
 
-def is_valid_answer(answer: str, check_results: list) -> bool:
-    """Жауап нұсқауды қайталамаса және тармақ нөмірлерін қамтыса ғана қабылданады."""
-    if "қысқа түсіндірме бер" in answer or "білім базасы мен тексеру" in answer:
-        return False
-    found = 0
-    for r in check_results:
-        clause_no = r["Тармақ"].split(", ")[-1].replace("-тармақ", "")
-        if clause_no in answer:
-            found += 1
-    return found >= max(1, len(check_results) // 2)
-
-
-def generate_ai_explanation(prompt_text: str, check_results: list) -> tuple[str, bool, str]:
+def generate_ai_explanation(prompt_text: str, check_results: list) -> tuple[str, bool]:
     api_key = st.secrets.get("GROQ_API_KEY")
     if not api_key:
-        return build_fallback_explanation(check_results), False, ""
+        return build_fallback_explanation(check_results), False
 
     try:
-        answer, model_name = call_groq(prompt_text, api_key)
-        if answer and is_valid_answer(answer, check_results):
-            return answer, True, model_name
+        answer = call_groq(prompt_text, api_key)
+        if answer:
+            return answer, True
+    except urllib.error.HTTPError as err:
+        body = ""
+        try:
+            body = err.read().decode("utf-8", errors="replace")
+        except Exception:
+            pass
+        st.caption(f"DEBUG [Groq HTTP {err.code}]: {body[:220]}")
     except Exception as err:
-        print(f"[Groq error]: {err}")
+        st.caption(f"DEBUG [Groq]: {err}")
 
-    return build_fallback_explanation(check_results), False, ""
+    return build_fallback_explanation(check_results), False
 
 
 st.title("📐 NormaLens — ҚР Құрылыс Нормаларын Тексеру")
@@ -274,11 +267,11 @@ if st.button("🔍 Нормамен тексеру", type="primary"):
 ТЕКСЕРУ НӘТИЖЕСІ:
 {check_text}
 
-Жауап:"""
+Жоғарыдағы білім базасы мен тексеру нәтижесіне сүйеніп, әр параметр бойынша тармақты атай отырып қысқа түсіндірме бер. «Сәйкес емес» параметрлерге нақты сәулеттік түзету ұсын."""
 
-    ai_text, is_live_ai, used_model = generate_ai_explanation(prompt, results)
+    ai_text, is_live_ai = generate_ai_explanation(prompt, results)
     if is_live_ai:
-        st.info(ai_text.replace("\n", "\n\n"))
-        st.caption(f"Модель: {used_model} (Groq)")
+        st.info(ai_text)
     else:
         st.markdown(ai_text)
+  
