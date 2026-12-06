@@ -95,6 +95,12 @@ NORMS_DATA = [
 df_norms = pd.DataFrame(NORMS_DATA)
 
 
+def _extract_unit(param_label: str) -> str:
+    if "(" in param_label and ")" in param_label:
+        return param_label.split("(", 1)[1].rsplit(")", 1)[0].strip()
+    return ""
+
+
 def build_fallback_explanation(check_results: list) -> str:
     lines = [
         "(Ескерту: Groq сервисіне уақытша қолжетімсіздік немесе кілт болмағандықтан, білім базасындағы ҚР нормалары бойынша автоматты сараптама шығарылды.)"
@@ -102,13 +108,15 @@ def build_fallback_explanation(check_results: list) -> str:
     for r in check_results:
         param = r["Параметр"]
         val = r["Енгізілген мән"]
+        unit = r.get("Бірлік", "")
+        val_str = f"{val} {unit}".strip()
         clause = r["Тармақ"]
         desc = r["Талап"]
         if "Сәйкес" in r["Нәтиже"] and "емес" not in r["Нәтиже"]:
-            lines.append(f"- {param} ({val}): {clause} талабына сәйкес. {desc}")
+            lines.append(f"- {param} ({val_str}): {clause} талабына сәйкес. {desc}")
         else:
             lines.append(
-                f"- {param} ({val}): {clause} талабына сәйкес емес. {desc} "
+                f"- {param} ({val_str}): {clause} талабына сәйкес емес. {desc} "
                 f"Ұсыныс: жобалық өлшемді көрсетілген норма шегіне дейін реттеп, сызбаны қайта тексеріңіз."
             )
     return "\n".join(lines)
@@ -211,54 +219,118 @@ def generate_ai_explanation(prompt_text: str, check_results: list) -> tuple[str,
     return build_fallback_explanation(check_results), False
 
 
+if "last_check" not in st.session_state:
+    st.session_state["last_check"] = None
+
 st.title("📐 NormaLens — ҚР Құрылыс Нормаларын Тексеру")
 st.caption("Сәулет студенттерінің курстық жобаларына арналған ЖИ-көмекші")
 
 with st.sidebar:
     st.header("📚 Нормалар білім базасы")
+    st.info("Қазақстан Республикасының қолданыстағы құрылыс нормалары (ҚР ҚН) шектерімен автоматты салыстыру және ЖИ-сарапшы түсіндірмесі.")
     st.dataframe(df_norms[["object", "param", "clause"]], hide_index=True, use_container_width=True)
 
 obj_type = st.selectbox("1. Нысан түрін таңдаңыз:", df_norms["object"].unique())
 filtered_norms = df_norms[df_norms["object"] == obj_type].reset_index(drop=True)
 
+# 1-ӨЗГЕРТУ: Өлшем бірліктерін анық көрсету және енгізу бағдарын нақтылау
 st.subheader("2. Жобалық өлшемдерді енгізіңіз:")
+st.caption("Өлшем бірлігі әр өрістің атауында көрсетілген: метр (м), пайыз (%) немесе қатынас саны (1:X).")
+
 cols = st.columns(2)
 user_inputs = {}
 for idx, row in filtered_norms.iterrows():
+    unit = _extract_unit(row["param"])
+    unit_note = f"Бірлігі: {unit}" if unit else "Сандық мән"
     with cols[idx % 2]:
         default_val = round((row["min"] + min(row["max"], row["min"] + 0.5)) / 2, 2)
         user_inputs[row["param"]] = st.number_input(
-            row["param"],
+            label=row["param"],
             min_value=0.05,
             max_value=100.0,
             value=float(default_val),
             step=0.05,
+            help=f"{unit_note} · Норма шегі: {row['min']} – {row['max']} ({row['clause']})",
+            key=f"input_{obj_type}_{idx}_{row['param']}",
         )
 
 if st.button("🔍 Нормамен тексеру", type="primary"):
+    prev_snapshot = st.session_state.get("last_check")
+    prev_by_param = {}
+    if prev_snapshot and prev_snapshot.get("object") == obj_type:
+        prev_by_param = {item["Параметр"]: item for item in prev_snapshot.get("results", [])}
+
     results = []
+    changed_notes = []
+
     for _, row in filtered_norms.iterrows():
-        val = user_inputs[row["param"]]
+        param_name = row["param"]
+        unit = _extract_unit(param_name)
+        val = user_inputs[param_name]
         is_ok = row["min"] <= val <= row["max"]
+        status = "✅ Сәйкес" if is_ok else "❌ Сәйкес емес"
+
+        prev_item = prev_by_param.get(param_name)
+        if prev_item is not None:
+            prev_val = prev_item["Енгізілген мән"]
+            prev_status = prev_item["Нәтиже"]
+            prev_display = f"{prev_val} {unit} ({prev_status})".strip()
+            if prev_val != val or prev_status != status:
+                changed_notes.append(
+                    f"**{param_name}**: `{prev_val} {unit}` ({prev_status}) → **`{val} {unit}`** ({status})"
+                )
+        else:
+            prev_display = "—"
+
         results.append({
-            "Параметр": row["param"],
+            "Параметр": param_name,
+            "Бірлік": unit,
             "Енгізілген мән": val,
-            "Норма шегі": f"{row['min']} – {row['max']}",
-            "Нәтиже": "✅ Сәйкес" if is_ok else "❌ Сәйкес емес",
+            "Мән (бірлігімен)": f"{val} {unit}".strip(),
+            "Норма шегі": f"{row['min']} – {row['max']} {unit}".strip(),
+            "Алдыңғы нәтиже": prev_display,
+            "Нәтиже": status,
             "Тармақ": row["clause"],
             "Талап": row["desc"],
         })
 
+    # 2-ӨЗГЕРТУ: Қайта тексергенде бұрынғы және жаңа нәтижені айқын салыстыру
+    if prev_by_param:
+        if changed_notes:
+            st.success(
+                "🔄 Қайта тексеруде жаңарған параметрлер:\n\n"
+                + "\n\n".join(f"- {note}" for note in changed_notes)
+            )
+        else:
+            st.info("🔄 Қайта тексеру орындалды — мәндер мен мәртебелер алдыңғы тексеруден өзгерген жоқ.")
+
+    st.session_state["last_check"] = {
+        "object": obj_type,
+        "results": results,
+    }
+
     res_df = pd.DataFrame(results)
     st.subheader("3. Тексеру нәтижесі:")
-    st.table(res_df[["Параметр", "Енгізілген мән", "Норма шегі", "Нәтиже", "Тармақ"]])
+    st.table(
+        res_df[[
+            "Параметр",
+            "Мән (бірлігімен)",
+            "Норма шегі",
+            "Алдыңғы нәтиже",
+            "Нәтиже",
+            "Тармақ",
+        ]]
+    )
 
     st.subheader("4. ЖИ-сарапшының түсіндірмесі және ұсынысы:")
     kb_text = "\n".join(
         [f"- {r['clause']}: {r['desc']} (Шек: {r['min']}–{r['max']})" for _, r in filtered_norms.iterrows()]
     )
     check_text = "\n".join(
-        [f"- {r['Параметр']}: енгізілді {r['Енгізілген мән']}, нәтиже: {r['Нәтиже']} ({r['Тармақ']})" for r in results]
+        [
+            f"- {r['Параметр']}: енгізілді {r['Мән (бірлігімен)']}, нәтиже: {r['Нәтиже']} ({r['Тармақ']})"
+            for r in results
+        ]
     )
 
     prompt = f"""БІЛІМ БАЗАСЫ:
@@ -269,9 +341,10 @@ if st.button("🔍 Нормамен тексеру", type="primary"):
 
 Жоғарыдағы білім базасы мен тексеру нәтижесіне сүйеніп, әр параметр бойынша тармақты атай отырып қысқа түсіндірме бер. «Сәйкес емес» параметрлерге нақты сәулеттік түзету ұсын."""
 
-    ai_text, is_live_ai = generate_ai_explanation(prompt, results)
+    with st.spinner("ҚР құрылыс нормалары бойынша талдау жасалуда..."):
+        ai_text, is_live_ai = generate_ai_explanation(prompt, results)
+
     if is_live_ai:
         st.info(ai_text)
     else:
         st.markdown(ai_text)
-  
