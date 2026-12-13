@@ -13,7 +13,7 @@ st.set_page_config(
 )
 
 BANNER_IMAGE_URL = (
-    "https://raw.githubusercontent.com/maratkyzyaru08-rgb/normalens_1/main/banner1.jpg"
+    "https://raw.githubusercontent.com/maratkyzyaru08-rgb/normalens_1/main/banner2.jpg"
 )
 
 MKD = "Көп пәтерлі тұрғын үй"
