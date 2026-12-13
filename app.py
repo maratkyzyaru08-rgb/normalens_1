@@ -12,6 +12,9 @@ st.set_page_config(
     layout="wide",
 )
 
+# Қаласаңыз, оң жақ фонға өз ғимарат суретіңіздің URL немесе base64 сілтемесін қойыңыз
+BANNER_IMAGE_URL = ""
+
 MKD = "Көп пәтерлі тұрғын үй"
 PUB = "Қоғамдық ғимарат"
 SP = "СП РК 3.02-101-2012, "
@@ -82,6 +85,140 @@ NORMS_DATA = [
      "desc": "Халықтың аз қозғалатын топтарына арналған пандустардың бойлық көлбеулігі 8%-дан аспауы тиіс."},
 ]
 df_norms = pd.DataFrame(NORMS_DATA)
+
+
+def inject_arch_theme(banner_image_url: str = "") -> None:
+    photo_layer = (
+        f'url("{banner_image_url}") right center / cover no-repeat,'
+        if banner_image_url
+        else ""
+    )
+    st.markdown(
+        f"""
+        <style>
+            @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+            html, body, [class*="css"] {{
+                font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            }}
+
+            .stApp {{
+                background-color: #EAE3D9;
+                color: #1F1B18;
+            }}
+
+            /* Жоғарғы қызметтік жолақты жұмсарту */
+            header[data-testid="stHeader"] {{
+                background-color: rgba(234, 227, 217, 0.85);
+            }}
+
+            /* Бүйірлік панель (қою сәулеттік қоңыр-қара) */
+            section[data-testid="stSidebar"] {{
+                background-color: #2B2623;
+                border-right: 1px solid #3D3631;
+            }}
+            section[data-testid="stSidebar"] * {{
+                color: #F3EEE7;
+            }}
+            section[data-testid="stSidebar"] [data-testid="stAlert"] {{
+                background-color: #362F2B;
+                border: 1px solid #52473F;
+                color: #F3EEE7;
+            }}
+
+            /* Сәулеттік Hero баннер */
+            .normalens-hero {{
+                position: relative;
+                border-radius: 22px;
+                padding: 2.2rem 2.5rem;
+                margin-bottom: 1.5rem;
+                overflow: hidden;
+                background:
+                    linear-gradient(90deg, #1E1B18 0%, #1E1B18 48%, rgba(30, 27, 24, 0.72) 74%, rgba(30, 27, 24, 0.35) 100%),
+                    {photo_layer}
+                    linear-gradient(135deg, #2D2621 0%, #6E5138 65%, #9B7755 100%);
+                box-shadow: 0 12px 28px rgba(31, 27, 24, 0.12);
+            }}
+            .normalens-hero-title {{
+                font-size: 2.75rem;
+                font-weight: 800;
+                line-height: 1.1;
+                letter-spacing: -0.02em;
+                color: #FFFFFF;
+                margin: 0 0 0.75rem 0;
+            }}
+            .normalens-hero-title span {{
+                color: #D9A773;
+            }}
+            .normalens-hero-sub {{
+                font-size: 1.05rem;
+                line-height: 1.55;
+                color: #EFEAE2;
+                max-width: 440px;
+                margin: 0;
+            }}
+
+            /* Тақырыптар */
+            h1, h2, h3 {{
+                color: #1F1B18;
+                letter-spacing: -0.015em;
+            }}
+
+            /* Selectbox, Number Input, File Uploader */
+            div[data-baseweb="select"] > div,
+            div[data-baseweb="input"] > div,
+            div[data-testid="stFileUploaderDropzone"] {{
+                background-color: #FAF8F5 !important;
+                border-radius: 12px !important;
+                border: 1px solid #D7CEC2 !important;
+                color: #1F1B18 !important;
+            }}
+            div[data-testid="stFileUploaderDropzone"] {{
+                padding: 1.1rem 1.25rem !important;
+            }}
+
+            /* Негізгі батырмалар */
+            .stButton > button,
+            .stDownloadButton > button {{
+                background-color: #826143 !important;
+                color: #FFFFFF !important;
+                border: none !important;
+                border-radius: 999px !important;
+                padding: 0.62rem 1.9rem !important;
+                font-weight: 600 !important;
+                transition: background-color 0.2s ease, transform 0.15s ease;
+            }}
+            .stButton > button:hover,
+            .stDownloadButton > button:hover {{
+                background-color: #694D33 !important;
+                color: #FFFFFF !important;
+                transform: translateY(-1px);
+            }}
+
+            /* Кестелер мен статус блоктары */
+            div[data-testid="stTable"] table,
+            div[data-testid="stDataFrame"] {{
+                background-color: #FAF8F5;
+                border-radius: 14px;
+                overflow: hidden;
+                border: 1px solid #D7CEC2;
+            }}
+            div[data-testid="stStatusWidget"] {{
+                background-color: #FAF8F5;
+                border: 1px solid #D7CEC2;
+                border-radius: 14px;
+            }}
+
+            hr {{
+                border-color: #D7CEC2;
+            }}
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+inject_arch_theme(BANNER_IMAGE_URL)
 
 
 def _extract_unit(param_label: str) -> str:
@@ -210,8 +347,39 @@ def generate_ai_explanation(prompt_text: str, check_results: list) -> tuple[str,
 if "last_check" not in st.session_state:
     st.session_state["last_check"] = None
 
-st.title("📐 NormaLens — ҚР Құрылыс Нормаларын Тексеру")
-st.caption("Сәулет студенттерінің курстық жобаларына арналған ЖИ-көмекші")
+# Жоғарғы сәулеттік баннер
+st.markdown(
+    """
+    <div class="normalens-hero">
+        <div class="normalens-hero-title">Norma<span>Lens</span></div>
+        <p class="normalens-hero-sub">
+            ҚР құрылыс нормаларына сәйкес жобаларыңызды тексеріңіз — сәулет студенттерінің курстық жобаларына арналған ЖИ-көмекші.
+        </p>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
+
+# Нысан түрін алдын ала анықтау (бүйірлік панельдегі анықтама дұрыс көрсетілуі үшін)
+selected_obj_default = (
+    st.session_state["last_check"]["object"]
+    if st.session_state.get("last_check")
+    and st.session_state["last_check"].get("object") in df_norms["object"].unique()
+    else df_norms["object"].unique()[0]
+)
+
+with st.sidebar:
+    st.markdown("## NormaLens")
+    st.caption("ҚР Құрылыс Нормалары")
+    st.divider()
+    st.header("📚 Нормалар білім базасы")
+    preview_count = len(df_norms[df_norms["object"] == selected_obj_default])
+    st.info(
+        f"**Анықтама:** Базада ҚР құрылыс нормалары (СП РК 3.02-101-2012, ҚР ҚН 3.02-01-2018, "
+        f"2.02-01-2023, 3.02-07-2013, 2.04-01-2017, 3.06-01-2023) бойынша жалпы **{len(df_norms)}** талап бар. "
+        f"Таңдалған нысан («{selected_obj_default}») үшін **{preview_count}** параметр тексеріледі."
+    )
+    st.dataframe(df_norms[["object", "param", "clause"]], hide_index=True, use_container_width=True)
 
 # Фото бөлімі жоғарғы жақта тұрады
 photo_section(NORMS_DATA)
@@ -219,15 +387,6 @@ st.divider()
 
 obj_type = st.selectbox("1. Нысан түрін таңдаңыз:", df_norms["object"].unique())
 filtered_norms = df_norms[df_norms["object"] == obj_type].reset_index(drop=True)
-
-with st.sidebar:
-    st.header("📚 Нормалар білім базасы")
-    st.info(
-        f"**Анықтама:** Базада ҚР құрылыс нормалары (СП РК 3.02-101-2012, ҚР ҚН 3.02-01-2018, "
-        f"2.02-01-2023, 3.02-07-2013, 2.04-01-2017, 3.06-01-2023) бойынша жалпы **{len(df_norms)}** талап бар. "
-        f"Таңдалған нысан («{obj_type}») үшін **{len(filtered_norms)}** параметр тексеріледі."
-    )
-    st.dataframe(df_norms[["object", "param", "clause"]], hide_index=True, use_container_width=True)
 
 st.subheader("2. Жобалық өлшемдерді енгізіңіз:")
 st.caption("Өлшем бірлігі әр өрістің атауында көрсетілген: метр (м), шаршы метр (м²), пайыз (%) немесе қатынас саны (1:X).")
