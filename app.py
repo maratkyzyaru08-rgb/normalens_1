@@ -88,49 +88,34 @@ NORMS_DATA = [
 df_norms = pd.DataFrame(NORMS_DATA)
 
 
-def inject_arch_theme(banner_image_url: str = "") -> None:
-    if banner_image_url:
-        bg_layers = (
-            f'linear-gradient(90deg, #171411 0%, #171411 40%, rgba(23, 20, 17, 0.72) 52%, rgba(23, 20, 17, 0.0) 68%), '
-            f'url("{banner_image_url}"), '
-            f'#171411'
-        )
-        bg_sizes = "100% 100%, 64% auto, auto"
-        bg_positions = "left center, right center, center"
-        bg_repeats = "no-repeat, no-repeat, no-repeat"
-    else:
-        bg_layers = "linear-gradient(135deg, #171411 0%, #2D2621 65%, #6E5138 100%)"
-        bg_sizes = "auto"
-        bg_positions = "center"
-        bg_repeats = "no-repeat"
-
+def inject_arch_theme() -> None:
     st.markdown(
-        f"""
+        """
         <style>
             @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 
-            html, body, [class*="css"] {{
+            html, body, [class*="css"] {
                 font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-            }}
+            }
 
-            .stApp {{
+            .stApp {
                 background-color: #EAE3D9;
                 color: #1F1B18;
-            }}
+            }
 
-            header[data-testid="stHeader"] {{
+            header[data-testid="stHeader"] {
                 background-color: rgba(234, 227, 217, 0.85);
-            }}
+            }
 
             /* Бүйірлік панель */
-            section[data-testid="stSidebar"] {{
+            section[data-testid="stSidebar"] {
                 background-color: #2B2623;
                 border-right: 1px solid #3D3631;
-            }}
-            section[data-testid="stSidebar"] * {{
+            }
+            section[data-testid="stSidebar"] * {
                 color: #F3EEE7;
-            }}
-            section[data-testid="stSidebar"] div[role="radiogroup"] label {{
+            }
+            section[data-testid="stSidebar"] div[role="radiogroup"] label {
                 background-color: #362F2B;
                 border: 1px solid #4A403A;
                 border-radius: 10px;
@@ -138,66 +123,87 @@ def inject_arch_theme(banner_image_url: str = "") -> None:
                 margin-bottom: 0.35rem;
                 width: 100%;
                 cursor: pointer;
-            }}
+            }
 
-            /* Сәулеттік Hero баннер: сурет сол жақ мәтіннің үстіне шықпай, оң жақта толық көрінеді */
-            .normalens-hero {{
+            /* Сәулеттік Hero баннер */
+            .normalens-hero {
                 position: relative;
                 min-height: 270px;
                 display: flex;
-                flex-direction: column;
-                justify-content: center;
+                align-items: center;
                 border-radius: 24px;
-                padding: 2.4rem 2.8rem;
                 margin-bottom: 1.5rem;
                 overflow: hidden;
                 background-color: #171411;
-                background-image: {bg_layers};
-                background-size: {bg_sizes};
-                background-position: {bg_positions};
-                background-repeat: {bg_repeats};
                 box-shadow: 0 12px 28px rgba(31, 27, 24, 0.14);
-            }}
-            .normalens-hero-title {{
+            }
+            .normalens-hero-img {
+                position: absolute;
+                top: 0;
+                right: 0;
+                width: 64%;
+                height: 100%;
+                object-fit: cover;
+                object-position: center;
+                z-index: 1;
+            }
+            .normalens-hero-fade {
+                position: absolute;
+                inset: 0;
+                background: linear-gradient(
+                    90deg,
+                    #171411 0%,
+                    #171411 38%,
+                    rgba(23, 20, 17, 0.78) 50%,
+                    rgba(23, 20, 17, 0.08) 68%,
+                    rgba(23, 20, 17, 0.0) 100%
+                );
+                z-index: 2;
+            }
+            .normalens-hero-content {
+                position: relative;
+                z-index: 3;
+                padding: 2.2rem 2.8rem;
+                max-width: 470px;
+            }
+            .normalens-hero-title {
                 font-size: 3.1rem;
                 font-weight: 800;
                 line-height: 1.08;
                 letter-spacing: -0.025em;
                 color: #FFFFFF;
                 margin: 0 0 0.9rem 0;
-                max-width: 440px;
-            }}
-            .normalens-hero-title span {{
+            }
+            .normalens-hero-title span {
                 color: #E2B07A;
-            }}
-            .normalens-hero-sub {{
+            }
+            .normalens-hero-sub {
                 font-size: 1.35rem;
                 font-weight: 400;
                 line-height: 1.35;
                 color: #F4EFE8;
-                max-width: 390px;
                 margin: 0;
-            }}
+            }
 
-            h1, h2, h3 {{
+            h1, h2, h3 {
                 color: #1F1B18;
                 letter-spacing: -0.015em;
-            }}
+            }
 
             div[data-baseweb="select"] > div,
             div[data-baseweb="input"] > div,
-            div[data-testid="stFileUploaderDropzone"] {{
+            div[data-testid="stFileUploaderDropzone"] {
                 background-color: #FAF8F5 !important;
                 border-radius: 12px !important;
                 border: 1px solid #D7CEC2 !important;
                 color: #1F1B18 !important;
-            }}
-            div[data-testid="stFileUploaderDropzone"] {{
+            }
+            div[data-testid="stFileUploaderDropzone"] {
                 padding: 1.1rem 1.25rem !important;
-            }}
+            }
 
             .stButton > button,
-            .stDownloadButton > button {{
+            .stDownloadButton > button {
                 background-color: #826143 !important;
                 color: #FFFFFF !important;
                 border: none !important;
@@ -205,37 +211,37 @@ def inject_arch_theme(banner_image_url: str = "") -> None:
                 padding: 0.62rem 1.9rem !important;
                 font-weight: 600 !important;
                 transition: background-color 0.2s ease, transform 0.15s ease;
-            }}
+            }
             .stButton > button:hover,
-            .stDownloadButton > button:hover {{
+            .stDownloadButton > button:hover {
                 background-color: #694D33 !important;
                 color: #FFFFFF !important;
                 transform: translateY(-1px);
-            }}
+            }
 
             div[data-testid="stTable"] table,
-            div[data-testid="stDataFrame"] {{
+            div[data-testid="stDataFrame"] {
                 background-color: #FAF8F5;
                 border-radius: 14px;
                 overflow: hidden;
                 border: 1px solid #D7CEC2;
-            }}
-            div[data-testid="stStatusWidget"] {{
+            }
+            div[data-testid="stStatusWidget"] {
                 background-color: #FAF8F5;
                 border: 1px solid #D7CEC2;
                 border-radius: 14px;
-            }}
+            }
 
-            hr {{
+            hr {
                 border-color: #D7CEC2;
-            }}
+            }
         </style>
         """,
         unsafe_allow_html=True,
     )
 
 
-inject_arch_theme(BANNER_IMAGE_URL)
+inject_arch_theme()
 
 
 def _extract_unit(param_label: str) -> str:
@@ -364,13 +370,23 @@ def generate_ai_explanation(prompt_text: str, check_results: list) -> tuple[str,
 if "last_check" not in st.session_state:
     st.session_state["last_check"] = None
 
+img_tag = (
+    f'<img class="normalens-hero-img" src="{BANNER_IMAGE_URL}" alt="Сәулеттік ғимарат" />'
+    if BANNER_IMAGE_URL
+    else ""
+)
+
 st.markdown(
-    """
+    f"""
     <div class="normalens-hero">
-        <div class="normalens-hero-title">Norma<span>Lens</span></div>
-        <p class="normalens-hero-sub">
-            ҚР құрылыс нормаларына сәйкес жобаларыңызды тексеріңіз
-        </p>
+        {img_tag}
+        <div class="normalens-hero-fade"></div>
+        <div class="normalens-hero-content">
+            <div class="normalens-hero-title">Norma<span>Lens</span></div>
+            <p class="normalens-hero-sub">
+                ҚР құрылыс нормаларына сәйкес жобаларыңызды тексеріңіз
+            </p>
+        </div>
     </div>
     """,
     unsafe_allow_html=True,
@@ -384,8 +400,6 @@ with st.sidebar:
         ["Қолмен енгізу", "Фото арқылы", "Нормалар"],
         key="nav_mode",
     )
-    st.divider()
-    st.caption(f"Білім базасында барлығы {len(df_norms)} нормативтік талап бар.")
 
 if mode == "Фото арқылы":
     photo_section(NORMS_DATA)
