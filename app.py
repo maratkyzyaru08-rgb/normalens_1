@@ -145,6 +145,26 @@ def inject_arch_theme() -> None:
                 height: 100%;
                 object-fit: cover;
                 object-position: right center;
+                -webkit-mask-image: linear-gradient(
+                    90deg,
+                    rgba(0, 0, 0, 0) 0%,
+                    rgba(0, 0, 0, 0) 24%,
+                    rgba(0, 0, 0, 0.15) 32%,
+                    rgba(0, 0, 0, 0.45) 40%,
+                    rgba(0, 0, 0, 0.78) 48%,
+                    rgba(0, 0, 0, 1) 58%,
+                    rgba(0, 0, 0, 1) 100%
+                );
+                mask-image: linear-gradient(
+                    90deg,
+                    rgba(0, 0, 0, 0) 0%,
+                    rgba(0, 0, 0, 0) 24%,
+                    rgba(0, 0, 0, 0.15) 32%,
+                    rgba(0, 0, 0, 0.45) 40%,
+                    rgba(0, 0, 0, 0.78) 48%,
+                    rgba(0, 0, 0, 1) 58%,
+                    rgba(0, 0, 0, 1) 100%
+                );
                 z-index: 1;
             }
             .normalens-hero-fade {
@@ -153,11 +173,10 @@ def inject_arch_theme() -> None:
                 background: linear-gradient(
                     90deg,
                     #171411 0%,
-                    #171411 22%,
-                    rgba(23, 20, 17, 0.88) 32%,
-                    rgba(23, 20, 17, 0.52) 42%,
-                    rgba(23, 20, 17, 0.18) 50%,
-                    rgba(23, 20, 17, 0.0) 60%
+                    #171411 26%,
+                    rgba(23, 20, 17, 0.72) 38%,
+                    rgba(23, 20, 17, 0.28) 50%,
+                    rgba(23, 20, 17, 0.0) 62%
                 );
                 z-index: 2;
             }
