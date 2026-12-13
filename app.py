@@ -13,7 +13,7 @@ st.set_page_config(
 )
 
 BANNER_IMAGE_URL = (
-    "https://raw.githubusercontent.com/maratkyzyaru08-rgb/normalens_1/main/banner.jpg"
+    "https://raw.githubusercontent.com/maratkyzyaru08-rgb/normalens_1/main/banner1.jpg"
 )
 
 MKD = "Көп пәтерлі тұрғын үй"
@@ -141,7 +141,7 @@ def inject_arch_theme() -> None:
                 position: absolute;
                 top: 0;
                 right: 0;
-                width: 64%;
+                width: 68%;
                 height: 100%;
                 object-fit: cover;
                 object-position: center;
@@ -153,9 +153,9 @@ def inject_arch_theme() -> None:
                 background: linear-gradient(
                     90deg,
                     #171411 0%,
-                    #171411 38%,
-                    rgba(23, 20, 17, 0.78) 50%,
-                    rgba(23, 20, 17, 0.08) 68%,
+                    #171411 34%,
+                    rgba(23, 20, 17, 0.78) 46%,
+                    rgba(23, 20, 17, 0.12) 60%,
                     rgba(23, 20, 17, 0.0) 100%
                 );
                 z-index: 2;
