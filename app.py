@@ -137,14 +137,14 @@ def inject_arch_theme() -> None:
                 background-color: #171411;
                 box-shadow: 0 12px 28px rgba(31, 27, 24, 0.14);
             }
-            .normalens-hero-img {
+           .normalens-hero-img {
                 position: absolute;
                 top: 0;
                 right: 0;
-                width: 72%;
+                width: 78%;
                 height: 100%;
                 object-fit: cover;
-                object-position: right center;
+                object-position: center;
                 z-index: 1;
             }
             .normalens-hero-fade {
@@ -153,11 +153,11 @@ def inject_arch_theme() -> None:
                 background: linear-gradient(
                     90deg,
                     #171411 0%,
-                    #171411 26%,
-                    rgba(23, 20, 17, 0.88) 38%,
-                    rgba(23, 20, 17, 0.55) 50%,
-                    rgba(23, 20, 17, 0.20) 62%,
-                    rgba(23, 20, 17, 0.0) 76%
+                    #171411 18%,
+                    rgba(23, 20, 17, 0.85) 26%,
+                    rgba(23, 20, 17, 0.42) 34%,
+                    rgba(23, 20, 17, 0.10) 42%,
+                    rgba(23, 20, 17, 0.0) 50%
                 );
                 z-index: 2;
             }
