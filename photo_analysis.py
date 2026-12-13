@@ -47,6 +47,33 @@ def _read_values(image_b64: str, params: list) -> dict:
     return values
 
 
+def _explain(obj: str, norms: list, checked: list) -> str:
+    base = "\n".join(f"- {n['param']}: {n['min']}–{n['max']}; {n['clause']}; {n['desc']}" for n in norms)
+    result = "\n".join(f"- {r['Параметр']}: {r['Мәні']} → {r['Нәтиже']} ({r['Тармақ']})" for r in checked)
+    client = Groq(api_key=st.secrets["GROQ_API_KEY"])
+    answer = client.chat.completions.create(
+        model=VISION_MODEL,
+        temperature=0.25,
+        max_completion_tokens=4000,
+        messages=[
+            {"role": "system", "content":
+                "Сен ҚР құрылыс нормалары бойынша сәулет студенттеріне көмектесетін сарапшысың. "
+                "Тек берілген білім базасына сүйен, норма ойдан шығарма. Нәтиже мәртебесін өзгертпе. "
+                "Әр параметрге тармақты көрсетіп, қазақша қысқа түсіндірме бер, "
+                "сәйкес емес болса нақты сәулеттік түзету ұсын."},
+            {"role": "user", "content":
+                f"Нысан: {obj}\n\nБІЛІМ БАЗАСЫ:\n{base}\n\nТЕКСЕРУ НӘТИЖЕСІ:\n{result}"},
+        ],
+    )
+    # Модельдің ішкі ойлау мәтіні көрсетілмейді
+    text = answer.choices[0].message.content or ""
+    if "<think>" in text:
+        text = text.partition("</think>")[2]
+    if not text.strip():
+        raise ValueError("бос жауап келді")
+    return text.strip()
+
+
 def photo_section(norms_data: list):
     st.subheader("📷 Сызба суретінен тексеру")
     obj = st.selectbox("Нысан түрі", list(dict.fromkeys(n["object"] for n in norms_data)),
@@ -89,3 +116,17 @@ def photo_section(norms_data: list):
             "Тармақ": n["clause"],
         })
     st.table(checked)
+
+    st.subheader("ЖИ-сарапшының түсіндірмесі")
+    # Мән өзгерсе, ескі түсіндірме көрсетілмейді
+    state = (current, tuple(r["Мәні"] for r in checked))
+    if st.button("Түсіндірме алу", key="photo_explain"):
+        try:
+            with st.spinner("ЖИ-сарапшы жазып жатыр..."):
+                st.session_state["photo_explanation"] = (state, _explain(obj, norms, checked))
+        except Exception as e:
+            st.error(f"ЖИ жауап бермеді: {e}. Жоғарыдағы кесте күшінде.")
+    explanation = st.session_state.get("photo_explanation")
+    if explanation and explanation[0] == state:
+        st.markdown(explanation[1])
+        st.caption("Соңғы шешімді ресми нормативтік құжатпен салыстырыңыз.")
