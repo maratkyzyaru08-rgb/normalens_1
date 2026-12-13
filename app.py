@@ -13,8 +13,7 @@ st.set_page_config(
 )
 
 # Қаласаңыз, оң жақ фонға өз ғимарат суретіңіздің URL немесе base64 сілтемесін қойыңыз
-BANNER_IMAGE_URL = "BANNER_IMAGE_URL = "[https://raw.githubusercontent.com/maratkyzyaru08-rgb/normalens_1/main/banner.jpg](https://raw.githubusercontent.com/maratkyzyaru08-rgb/normalens_1/main/banner.jpg)""
-
+BANNER_IMAGE_URL = "https://raw.githubusercontent.com/maratkyzyaru08-rgb/normalens_1/main/banner.jpg"
 MKD = "Көп пәтерлі тұрғын үй"
 PUB = "Қоғамдық ғимарат"
 SP = "СП РК 3.02-101-2012, "
