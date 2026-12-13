@@ -10,6 +10,28 @@ from PIL import Image, ImageOps
 VISION_MODEL = "qwen/qwen3.8-27b"
 
 
+def _inject_photo_card_style() -> None:
+    st.markdown(
+        """
+        <style>
+            .photo-preview-note {
+                font-size: 0.88rem;
+                color: #5D5248;
+                margin-top: 0.35rem;
+                margin-bottom: 0.85rem;
+            }
+            div[data-testid="stImage"] img {
+                border-radius: 14px !important;
+                border: 1px solid #D7CEC2 !important;
+                background-color: #FAF8F5;
+                box-shadow: 0 8px 20px rgba(31, 27, 24, 0.08);
+            }
+        </style>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
 def _prepare(file) -> str:
     img = ImageOps.exif_transpose(Image.open(file)).convert("RGB")
     img.thumbnail((2000, 2000))
@@ -75,6 +97,7 @@ def _explain(obj: str, norms: list, checked: list) -> str:
 
 
 def photo_section(norms_data: list):
+    _inject_photo_card_style()
     st.subheader("📷 Сызба суретінен тексеру")
     obj = st.selectbox("Нысан түрі", list(dict.fromkeys(n["object"] for n in norms_data)),
                        key="photo_object")
@@ -83,17 +106,25 @@ def photo_section(norms_data: list):
                              type=["jpg", "jpeg", "png"], key="photo_file")
     if photo is None:
         return
-    st.image(photo)
+
+    preview_col, action_col = st.columns([1.15, 1.85], vertical_alignment="center")
+    with preview_col:
+        st.image(photo, use_container_width=True)
+        st.markdown(
+            f'<div class="photo-preview-note">Файл: <strong>{photo.name}</strong> · {round(photo.size / 1024, 1)} КБ</div>',
+            unsafe_allow_html=True,
+        )
 
     # Басқа сурет не нысан таңдалса, ескі мәндер көрсетілмейді
     current = (photo.name, photo.size, obj)
-    if st.button("Өлшемдерді оқу", type="primary"):
-        try:
-            with st.spinner("Сызба оқылып жатыр..."):
-                values = _read_values(_prepare(photo), [n["param"] for n in norms])
-            st.session_state["photo_result"] = (current, values)
-        except Exception as e:
-            st.error(f"Сызбаны оқу мүмкін болмады: {e}")
+    with action_col:
+        if st.button("Өлшемдерді оқу", type="primary", key="photo_read_btn"):
+            try:
+                with st.spinner("Сызба оқылып жатыр..."):
+                    values = _read_values(_prepare(photo), [n["param"] for n in norms])
+                st.session_state["photo_result"] = (current, values)
+            except Exception as e:
+                st.error(f"Сызбаны оқу мүмкін болмады: {e}")
 
     saved = st.session_state.get("photo_result")
     if not saved or saved[0] != current:
@@ -105,9 +136,15 @@ def photo_section(norms_data: list):
 
     st.write("Оқылған мәндерді сызбамен салыстырып, қатесін түзетіңіз:")
     checked = []
-    for n in found:
-        value = st.number_input(n["param"], value=saved[1][n["param"]], format="%.3f",
-                                key=f"photo_{photo.name}_{photo.size}_{obj}_{n['param']}")
+    input_cols = st.columns(2)
+    for idx, n in enumerate(found):
+        with input_cols[idx % 2]:
+            value = st.number_input(
+                n["param"],
+                value=saved[1][n["param"]],
+                format="%.3f",
+                key=f"photo_{photo.name}_{photo.size}_{obj}_{n['param']}",
+            )
         checked.append({
             "Параметр": n["param"],
             "Мәні": value,
