@@ -12,8 +12,10 @@ st.set_page_config(
     layout="wide",
 )
 
-# Қаласаңыз, оң жақ фонға өз ғимарат суретіңіздің URL немесе base64 сілтемесін қойыңыз
-BANNER_IMAGE_URL = "https://raw.githubusercontent.com/maratkyzyaru08-rgb/normalens_1/main/banner.jpg"
+BANNER_IMAGE_URL = (
+    "https://raw.githubusercontent.com/maratkyzyaru08-rgb/normalens_1/main/banner.jpg"
+)
+
 MKD = "Көп пәтерлі тұрғын үй"
 PUB = "Қоғамдық ғимарат"
 SP = "СП РК 3.02-101-2012, "
@@ -87,11 +89,21 @@ df_norms = pd.DataFrame(NORMS_DATA)
 
 
 def inject_arch_theme(banner_image_url: str = "") -> None:
-    photo_layer = (
-        f'url("{banner_image_url}") right center / cover no-repeat,'
-        if banner_image_url
-        else ""
-    )
+    if banner_image_url:
+        bg_layers = (
+            f'linear-gradient(90deg, #171411 0%, #171411 40%, rgba(23, 20, 17, 0.72) 52%, rgba(23, 20, 17, 0.0) 68%), '
+            f'url("{banner_image_url}"), '
+            f'#171411'
+        )
+        bg_sizes = "100% 100%, 64% auto, auto"
+        bg_positions = "left center, right center, center"
+        bg_repeats = "no-repeat, no-repeat, no-repeat"
+    else:
+        bg_layers = "linear-gradient(135deg, #171411 0%, #2D2621 65%, #6E5138 100%)"
+        bg_sizes = "auto"
+        bg_positions = "center"
+        bg_repeats = "no-repeat"
+
     st.markdown(
         f"""
         <style>
@@ -106,12 +118,11 @@ def inject_arch_theme(banner_image_url: str = "") -> None:
                 color: #1F1B18;
             }}
 
-            /* Жоғарғы қызметтік жолақты жұмсарту */
             header[data-testid="stHeader"] {{
                 background-color: rgba(234, 227, 217, 0.85);
             }}
 
-            /* Бүйірлік панель (қою сәулеттік қоңыр-қара) */
+            /* Бүйірлік панель */
             section[data-testid="stSidebar"] {{
                 background-color: #2B2623;
                 border-right: 1px solid #3D3631;
@@ -119,51 +130,60 @@ def inject_arch_theme(banner_image_url: str = "") -> None:
             section[data-testid="stSidebar"] * {{
                 color: #F3EEE7;
             }}
-            section[data-testid="stSidebar"] [data-testid="stAlert"] {{
+            section[data-testid="stSidebar"] div[role="radiogroup"] label {{
                 background-color: #362F2B;
-                border: 1px solid #52473F;
-                color: #F3EEE7;
+                border: 1px solid #4A403A;
+                border-radius: 10px;
+                padding: 0.45rem 0.75rem;
+                margin-bottom: 0.35rem;
+                width: 100%;
+                cursor: pointer;
             }}
 
-            /* Сәулеттік Hero баннер */
+            /* Сәулеттік Hero баннер: сурет сол жақ мәтіннің үстіне шықпай, оң жақта толық көрінеді */
             .normalens-hero {{
                 position: relative;
-                border-radius: 22px;
-                padding: 2.2rem 2.5rem;
+                min-height: 270px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                border-radius: 24px;
+                padding: 2.4rem 2.8rem;
                 margin-bottom: 1.5rem;
                 overflow: hidden;
-                background:
-                    linear-gradient(90deg, #1E1B18 0%, #1E1B18 48%, rgba(30, 27, 24, 0.72) 74%, rgba(30, 27, 24, 0.35) 100%),
-                    {photo_layer}
-                    linear-gradient(135deg, #2D2621 0%, #6E5138 65%, #9B7755 100%);
-                box-shadow: 0 12px 28px rgba(31, 27, 24, 0.12);
+                background-color: #171411;
+                background-image: {bg_layers};
+                background-size: {bg_sizes};
+                background-position: {bg_positions};
+                background-repeat: {bg_repeats};
+                box-shadow: 0 12px 28px rgba(31, 27, 24, 0.14);
             }}
             .normalens-hero-title {{
-                font-size: 2.75rem;
+                font-size: 3.1rem;
                 font-weight: 800;
-                line-height: 1.1;
-                letter-spacing: -0.02em;
+                line-height: 1.08;
+                letter-spacing: -0.025em;
                 color: #FFFFFF;
-                margin: 0 0 0.75rem 0;
+                margin: 0 0 0.9rem 0;
+                max-width: 440px;
             }}
             .normalens-hero-title span {{
-                color: #D9A773;
+                color: #E2B07A;
             }}
             .normalens-hero-sub {{
-                font-size: 1.05rem;
-                line-height: 1.55;
-                color: #EFEAE2;
-                max-width: 440px;
+                font-size: 1.35rem;
+                font-weight: 400;
+                line-height: 1.35;
+                color: #F4EFE8;
+                max-width: 390px;
                 margin: 0;
             }}
 
-            /* Тақырыптар */
             h1, h2, h3 {{
                 color: #1F1B18;
                 letter-spacing: -0.015em;
             }}
 
-            /* Selectbox, Number Input, File Uploader */
             div[data-baseweb="select"] > div,
             div[data-baseweb="input"] > div,
             div[data-testid="stFileUploaderDropzone"] {{
@@ -176,7 +196,6 @@ def inject_arch_theme(banner_image_url: str = "") -> None:
                 padding: 1.1rem 1.25rem !important;
             }}
 
-            /* Негізгі батырмалар */
             .stButton > button,
             .stDownloadButton > button {{
                 background-color: #826143 !important;
@@ -194,7 +213,6 @@ def inject_arch_theme(banner_image_url: str = "") -> None:
                 transform: translateY(-1px);
             }}
 
-            /* Кестелер мен статус блоктары */
             div[data-testid="stTable"] table,
             div[data-testid="stDataFrame"] {{
                 background-color: #FAF8F5;
@@ -346,129 +364,148 @@ def generate_ai_explanation(prompt_text: str, check_results: list) -> tuple[str,
 if "last_check" not in st.session_state:
     st.session_state["last_check"] = None
 
-# Жоғарғы сәулеттік баннер
 st.markdown(
     """
     <div class="normalens-hero">
         <div class="normalens-hero-title">Norma<span>Lens</span></div>
         <p class="normalens-hero-sub">
-            ҚР құрылыс нормаларына сәйкес жобаларыңызды тексеріңіз — сәулет студенттерінің курстық жобаларына арналған ЖИ-көмекші.
+            ҚР құрылыс нормаларына сәйкес жобаларыңызды тексеріңіз
         </p>
     </div>
     """,
     unsafe_allow_html=True,
 )
 
-# Нысан түрін алдын ала анықтау (бүйірлік панельдегі анықтама дұрыс көрсетілуі үшін)
-selected_obj_default = (
-    st.session_state["last_check"]["object"]
-    if st.session_state.get("last_check")
-    and st.session_state["last_check"].get("object") in df_norms["object"].unique()
-    else df_norms["object"].unique()[0]
-)
-
 with st.sidebar:
     st.markdown("## NormaLens")
     st.caption("ҚР Құрылыс Нормалары")
-    st.divider()
-    st.header("📚 Нормалар білім базасы")
-    preview_count = len(df_norms[df_norms["object"] == selected_obj_default])
-    st.info(
-        f"**Анықтама:** Базада ҚР құрылыс нормалары (СП РК 3.02-101-2012, ҚР ҚН 3.02-01-2018, "
-        f"2.02-01-2023, 3.02-07-2013, 2.04-01-2017, 3.06-01-2023) бойынша жалпы **{len(df_norms)}** талап бар. "
-        f"Таңдалған нысан («{selected_obj_default}») үшін **{preview_count}** параметр тексеріледі."
+    mode = st.radio(
+        "Бөлімді таңдаңыз:",
+        ["Қолмен енгізу", "Фото арқылы", "Нормалар"],
+        key="nav_mode",
     )
-    st.dataframe(df_norms[["object", "param", "clause"]], hide_index=True, use_container_width=True)
+    st.divider()
+    st.caption(f"Білім базасында барлығы {len(df_norms)} нормативтік талап бар.")
 
-# Фото бөлімі жоғарғы жақта тұрады
-photo_section(NORMS_DATA)
-st.divider()
+if mode == "Фото арқылы":
+    photo_section(NORMS_DATA)
 
-obj_type = st.selectbox("1. Нысан түрін таңдаңыз:", df_norms["object"].unique())
-filtered_norms = df_norms[df_norms["object"] == obj_type].reset_index(drop=True)
-
-st.subheader("2. Жобалық өлшемдерді енгізіңіз:")
-st.caption("Өлшем бірлігі әр өрістің атауында көрсетілген: метр (м), шаршы метр (м²), пайыз (%) немесе қатынас саны (1:X).")
-
-cols = st.columns(2)
-user_inputs = {}
-for idx, row in filtered_norms.iterrows():
-    unit = _extract_unit(row["param"])
-    unit_note = f"Бірлігі: {unit}" if unit else "Сандық мән"
-    safe_min = max(0.0, float(row["min"]))
-    safe_max = max(safe_min + 0.05, float(row["max"]))
-    step_val = 0.002 if safe_max <= 0.1 else (0.01 if safe_max < 1.0 else 0.05)
-    with cols[idx % 2]:
-        default_val = round((safe_min + min(safe_max, safe_min + step_val * 4)) / 2, 3)
-        user_inputs[row["param"]] = st.number_input(
-            label=row["param"],
-            min_value=0.0,
-            max_value=100.0,
-            value=float(default_val),
-            step=float(step_val),
-            format="%.3f" if step_val == 0.002 else "%.2f",
-            help=f"{unit_note} · Норма шегі: {row['min']} – {row['max']} ({row['clause']})",
-            key=f"input_{obj_type}_{idx}_{row['param']}",
-        )
-
-if st.button("🔍 Нормамен тексеру", type="primary"):
-    prev_snapshot = st.session_state.get("last_check")
-    prev_by_param = {}
-    if prev_snapshot and prev_snapshot.get("object") == obj_type:
-        prev_by_param = {item["Параметр"]: item for item in prev_snapshot.get("results", [])}
-
-    with st.status("Тексеру және ЖИ талдауы орындалуда...", expanded=True) as status_box:
-        st.write("1/2: Енгізілген өлшемдер ҚР ҚН шектерімен салыстырылуда...")
-        results = []
-        changed_notes = []
-
-        for _, row in filtered_norms.iterrows():
-            param_name = row["param"]
-            unit = _extract_unit(param_name)
-            val = user_inputs[param_name]
-            is_ok = (row["min"] - 1e-9) <= val <= (row["max"] + 1e-9)
-            status = "✅ Сәйкес" if is_ok else "❌ Сәйкес емес"
-
-            prev_item = prev_by_param.get(param_name)
-            if prev_item is not None:
-                prev_val = prev_item["Енгізілген мән"]
-                prev_status = prev_item["Нәтиже"]
-                prev_display = f"{prev_val} {unit} ({prev_status})".strip()
-                if prev_val != val or prev_status != status:
-                    changed_notes.append(
-                        f"**{param_name}**: `{prev_val} {unit}` ({prev_status}) → **`{val} {unit}`** ({status})"
-                    )
-            else:
-                prev_display = "—"
-
-            results.append({
-                "Параметр": param_name,
-                "Бірлік": unit,
-                "Енгізілген мән": val,
-                "Мән (бірлігімен)": f"{val} {unit}".strip(),
-                "Норма шегі": f"{row['min']} – {row['max']} {unit}".strip(),
-                "Алдыңғы нәтиже": prev_display,
-                "Нәтиже": status,
-                "Тармақ": row["clause"],
-                "Талап": row["desc"],
-            })
-
-        st.session_state["last_check"] = {
-            "object": obj_type,
-            "results": results,
+elif mode == "Нормалар":
+    st.subheader("📚 ҚР Құрылыс Нормалары Кестесі")
+    st.caption(
+        "Базада СП РК 3.02-101-2012, ҚР ҚН 3.02-01-2018, 2.02-01-2023, "
+        "3.02-07-2013, 2.04-01-2017 және 3.06-01-2023 талаптары қамтылған."
+    )
+    filter_obj = st.selectbox(
+        "Нысан түрі бойынша сүзгі:",
+        ["Барлығы"] + list(df_norms["object"].unique()),
+        key="norms_filter_obj",
+    )
+    table_df = (
+        df_norms
+        if filter_obj == "Барлығы"
+        else df_norms[df_norms["object"] == filter_obj]
+    ).copy()
+    table_df = table_df.reset_index(drop=True)
+    table_df["Норма шегі"] = table_df.apply(
+        lambda r: f"{r['min']} – {r['max']}", axis=1
+    )
+    display_norms = table_df[["object", "param", "Норма шегі", "clause", "desc"]].rename(
+        columns={
+            "object": "Нысан түрі",
+            "param": "Параметр",
+            "clause": "Нормативтік тармақ",
+            "desc": "Талап сипаттамасы",
         }
+    )
+    st.dataframe(display_norms, hide_index=True, use_container_width=True)
 
-        st.write("2/2: ЖИ-сарапшы түсіндірмесі мен сәулеттік ұсынысы дайындалуда...")
-        kb_text = "\n".join(
-            [f"- {r['clause']}: {r['desc']} (Шек: {r['min']}–{r['max']})" for _, r in filtered_norms.iterrows()]
-        )
-        check_text = "\n".join(
-            [
-                f"- {r['Параметр']}: енгізілді {r['Мән (бірлігімен)']}, нәтиже: {r['Нәтиже']} ({r['Тармақ']})"
-                for r in results
-            ]
-        )
-        prompt = f"""БІЛІМ БАЗАСЫ:
+else:  # "Қолмен енгізу"
+    obj_type = st.selectbox("1. Нысан түрін таңдаңыз:", df_norms["object"].unique())
+    filtered_norms = df_norms[df_norms["object"] == obj_type].reset_index(drop=True)
+
+    st.subheader("2. Жобалық өлшемдерді енгізіңіз:")
+    st.caption("Өлшем бірлігі әр өрістің атауында көрсетілген: метр (м), шаршы метр (м²), пайыз (%) немесе қатынас саны (1:X).")
+
+    cols = st.columns(2)
+    user_inputs = {}
+    for idx, row in filtered_norms.iterrows():
+        unit = _extract_unit(row["param"])
+        unit_note = f"Бірлігі: {unit}" if unit else "Сандық мән"
+        safe_min = max(0.0, float(row["min"]))
+        safe_max = max(safe_min + 0.05, float(row["max"]))
+        step_val = 0.002 if safe_max <= 0.1 else (0.01 if safe_max < 1.0 else 0.05)
+        with cols[idx % 2]:
+            default_val = round((safe_min + min(safe_max, safe_min + step_val * 4)) / 2, 3)
+            user_inputs[row["param"]] = st.number_input(
+                label=row["param"],
+                min_value=0.0,
+                max_value=100.0,
+                value=float(default_val),
+                step=float(step_val),
+                format="%.3f" if step_val == 0.002 else "%.2f",
+                help=f"{unit_note} · Норма шегі: {row['min']} – {row['max']} ({row['clause']})",
+                key=f"input_{obj_type}_{idx}_{row['param']}",
+            )
+
+    if st.button("🔍 Нормамен тексеру", type="primary"):
+        prev_snapshot = st.session_state.get("last_check")
+        prev_by_param = {}
+        if prev_snapshot and prev_snapshot.get("object") == obj_type:
+            prev_by_param = {item["Параметр"]: item for item in prev_snapshot.get("results", [])}
+
+        with st.status("Тексеру және ЖИ талдауы орындалуда...", expanded=True) as status_box:
+            st.write("1/2: Енгізілген өлшемдер ҚР ҚН шектерімен салыстырылуда...")
+            results = []
+            changed_notes = []
+
+            for _, row in filtered_norms.iterrows():
+                param_name = row["param"]
+                unit = _extract_unit(param_name)
+                val = user_inputs[param_name]
+                is_ok = (row["min"] - 1e-9) <= val <= (row["max"] + 1e-9)
+                status = "✅ Сәйкес" if is_ok else "❌ Сәйкес емес"
+
+                prev_item = prev_by_param.get(param_name)
+                if prev_item is not None:
+                    prev_val = prev_item["Енгізілген мән"]
+                    prev_status = prev_item["Нәтиже"]
+                    prev_display = f"{prev_val} {unit} ({prev_status})".strip()
+                    if prev_val != val or prev_status != status:
+                        changed_notes.append(
+                            f"**{param_name}**: `{prev_val} {unit}` ({prev_status}) → **`{val} {unit}`** ({status})"
+                        )
+                else:
+                    prev_display = "—"
+
+                results.append({
+                    "Параметр": param_name,
+                    "Бірлік": unit,
+                    "Енгізілген мән": val,
+                    "Мән (бірлігімен)": f"{val} {unit}".strip(),
+                    "Норма шегі": f"{row['min']} – {row['max']} {unit}".strip(),
+                    "Алдыңғы нәтиже": prev_display,
+                    "Нәтиже": status,
+                    "Тармақ": row["clause"],
+                    "Талап": row["desc"],
+                })
+
+            st.session_state["last_check"] = {
+                "object": obj_type,
+                "results": results,
+            }
+
+            st.write("2/2: ЖИ-сарапшы түсіндірмесі мен сәулеттік ұсынысы дайындалуда...")
+            kb_text = "\n".join(
+                [f"- {r['clause']}: {r['desc']} (Шек: {r['min']}–{r['max']})" for _, r in filtered_norms.iterrows()]
+            )
+            check_text = "\n".join(
+                [
+                    f"- {r['Параметр']}: енгізілді {r['Мән (бірлігімен)']}, нәтиже: {r['Нәтиже']} ({r['Тармақ']})"
+                    for r in results
+                ]
+            )
+            prompt = f"""БІЛІМ БАЗАСЫ:
 {kb_text}
 
 ТЕКСЕРУ НӘТИЖЕСІ:
@@ -476,37 +513,37 @@ if st.button("🔍 Нормамен тексеру", type="primary"):
 
 Жоғарыдағы білім базасы мен тексеру нәтижесіне сүйеніп, әр параметр бойынша тармақты атай отырып қысқа түсіндірме бер. «Сәйкес емес» параметрлерге нақты сәулеттік түзету ұсын."""
 
-        ai_text, is_live_ai = generate_ai_explanation(prompt, results)
-        status_box.update(
-            label="Тексеру және ЖИ түсіндірмесі аяқталды!",
-            state="complete",
-            expanded=False,
+            ai_text, is_live_ai = generate_ai_explanation(prompt, results)
+            status_box.update(
+                label="Тексеру және ЖИ түсіндірмесі аяқталды!",
+                state="complete",
+                expanded=False,
+            )
+
+        if prev_by_param:
+            if changed_notes:
+                st.success(
+                    "🔄 Қайта тексеруде жаңарған параметрлер:\n\n"
+                    + "\n\n".join(f"- {note}" for note in changed_notes)
+                )
+            else:
+                st.info("🔄 Қайта тексеру орындалды — мәндер мен мәртебелер алдыңғы тексеруден өзгерген жоқ.")
+
+        res_df = pd.DataFrame(results)
+        st.subheader("3. Тексеру нәтижесі:")
+        st.table(
+            res_df[[
+                "Параметр",
+                "Мән (бірлігімен)",
+                "Норма шегі",
+                "Алдыңғы нәтиже",
+                "Нәтиже",
+                "Тармақ",
+            ]]
         )
 
-    if prev_by_param:
-        if changed_notes:
-            st.success(
-                "🔄 Қайта тексеруде жаңарған параметрлер:\n\n"
-                + "\n\n".join(f"- {note}" for note in changed_notes)
-            )
+        st.subheader("4. ЖИ-сарапшының түсіндірмесі және ұсынысы:")
+        if is_live_ai:
+            st.info(ai_text)
         else:
-            st.info("🔄 Қайта тексеру орындалды — мәндер мен мәртебелер алдыңғы тексеруден өзгерген жоқ.")
-
-    res_df = pd.DataFrame(results)
-    st.subheader("3. Тексеру нәтижесі:")
-    st.table(
-        res_df[[
-            "Параметр",
-            "Мән (бірлігімен)",
-            "Норма шегі",
-            "Алдыңғы нәтиже",
-            "Нәтиже",
-            "Тармақ",
-        ]]
-    )
-
-    st.subheader("4. ЖИ-сарапшының түсіндірмесі және ұсынысы:")
-    if is_live_ai:
-        st.info(ai_text)
-    else:
-        st.markdown(ai_text)
+            st.markdown(ai_text)
