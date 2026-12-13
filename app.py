@@ -448,3 +448,7 @@ if st.button("🔍 Нормамен тексеру", type="primary"):
         st.info(ai_text)
     else:
         st.markdown(ai_text)
+from photo_analysis import photo_section
+
+st.divider()
+photo_section(NORMS_DATA)
