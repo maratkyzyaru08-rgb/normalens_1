@@ -94,3 +94,39 @@ def photo_section(norms_data: list):
             st.session_state["photo_result"] = (current, values)
         except Exception as e:
             st.error(f"Сызбаны оқу мүмкін болмады: {e}")
+
+    saved = st.session_state.get("photo_result")
+    if not saved or saved[0] != current:
+        return
+    found = [n for n in norms if n["param"] in saved[1]]
+    if not found:
+        st.warning("Жазылған өлшем табылмады. Анығырақ сурет жүктеңіз.")
+        return
+
+    st.write("Оқылған мәндерді сызбамен салыстырып, қатесін түзетіңіз:")
+    checked = []
+    for n in found:
+        value = st.number_input(n["param"], value=saved[1][n["param"]], format="%.3f",
+                                key=f"photo_{photo.name}_{photo.size}_{obj}_{n['param']}")
+        checked.append({
+            "Параметр": n["param"],
+            "Мәні": value,
+            "Шек": f"{n['min']} – {n['max']}",
+            "Нәтиже": "✅ Сәйкес" if n["min"] <= value <= n["max"] else "❌ Сәйкес емес",
+            "Тармақ": n["clause"],
+        })
+    st.table(checked)
+
+    st.subheader("ЖИ-сарапшының түсіндірмесі")
+    # Мән өзгерсе, ескі түсіндірме көрсетілмейді
+    state = (current, tuple(r["Мәні"] for r in checked))
+    if st.button("Түсіндірме алу", key="photo_explain"):
+        try:
+            with st.spinner("ЖИ-сарапшы жазып жатыр..."):
+                st.session_state["photo_explanation"] = (state, _explain(obj, norms, checked))
+        except Exception as e:
+            st.error(f"ЖИ жауап бермеді: {e}. Жоғарыдағы кесте күшінде.")
+    explanation = st.session_state.get("photo_explanation")
+    if explanation and explanation[0] == state:
+        st.markdown(explanation[1])
+        st.caption("Соңғы шешімді ресми нормативтік құжатпен салыстырыңыз.")
